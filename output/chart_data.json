@@ -1,0 +1,246 @@
+{
+  "stats": {
+    "total_records": 7293,
+    "valid_records": 7293,
+    "countries": 215,
+    "year_range": [
+      1990,
+      2023
+    ],
+    "total_co2_Mt": 995285.79,
+    "mean_co2_Mt": 136.4714,
+    "max_co2_Mt": 12172.01,
+    "max_co2_country": "China"
+  },
+  "global_trend": [
+    {
+      "year": 1990,
+      "global_co2": 22184.276
+    },
+    {
+      "year": 1991,
+      "global_co2": 22662.917999999998
+    },
+    {
+      "year": 1992,
+      "global_co2": 21966.603
+    },
+    {
+      "year": 1993,
+      "global_co2": 22192.438000000002
+    },
+    {
+      "year": 1994,
+      "global_co2": 22389.768
+    },
+    {
+      "year": 1995,
+      "global_co2": 22899.373
+    },
+    {
+      "year": 1996,
+      "global_co2": 23564.971
+    },
+    {
+      "year": 1997,
+      "global_co2": 23677.035
+    },
+    {
+      "year": 1998,
+      "global_co2": 23549.459
+    },
+    {
+      "year": 1999,
+      "global_co2": 24064.355
+    },
+    {
+      "year": 2000,
+      "global_co2": 24723.156
+    },
+    {
+      "year": 2001,
+      "global_co2": 24909.4
+    },
+    {
+      "year": 2002,
+      "global_co2": 25462.418999999998
+    },
+    {
+      "year": 2003,
+      "global_co2": 26816.994
+    },
+    {
+      "year": 2004,
+      "global_co2": 27699.943
+    },
+    {
+      "year": 2005,
+      "global_co2": 28653.293
+    },
+    {
+      "year": 2006,
+      "global_co2": 29597.066
+    },
+    {
+      "year": 2007,
+      "global_co2": 30444.196
+    },
+    {
+      "year": 2008,
+      "global_co2": 30984.118
+    },
+    {
+      "year": 2009,
+      "global_co2": 30490.850000000002
+    },
+    {
+      "year": 2010,
+      "global_co2": 32237.296000000002
+    },
+    {
+      "year": 2011,
+      "global_co2": 33365.638
+    },
+    {
+      "year": 2012,
+      "global_co2": 33852.799999999996
+    },
+    {
+      "year": 2013,
+      "global_co2": 34157.661
+    },
+    {
+      "year": 2014,
+      "global_co2": 34342.719
+    },
+    {
+      "year": 2015,
+      "global_co2": 34242.623
+    },
+    {
+      "year": 2016,
+      "global_co2": 34214.96
+    },
+    {
+      "year": 2017,
+      "global_co2": 34765.472
+    },
+    {
+      "year": 2018,
+      "global_co2": 35489.581
+    },
+    {
+      "year": 2019,
+      "global_co2": 35838.605
+    },
+    {
+      "year": 2020,
+      "global_co2": 34310.228
+    },
+    {
+      "year": 2021,
+      "global_co2": 35978.968
+    },
+    {
+      "year": 2022,
+      "global_co2": 36553.536
+    },
+    {
+      "year": 2023,
+      "global_co2": 37003.074
+    }
+  ],
+  "top_emitters": [
+    {
+      "country": "China",
+      "year": 2023,
+      "co2": 12172.009,
+      "co2_per_capita": 8.556261734053376
+    },
+    {
+      "country": "United States",
+      "year": 2023,
+      "co2": 4918.407,
+      "co2_per_capita": 14.31945159233653
+    },
+    {
+      "country": "India",
+      "year": 2023,
+      "co2": 3062.756,
+      "co2_per_capita": 2.129768966946598
+    },
+    {
+      "country": "Russia",
+      "year": 2023,
+      "co2": 1733.135,
+      "co2_per_capita": 11.916453643703733
+    },
+    {
+      "country": "Japan",
+      "year": 2023,
+      "co2": 986.91,
+      "co2_per_capita": 7.935213358148668
+    },
+    {
+      "country": "Iran",
+      "year": 2023,
+      "co2": 789.676,
+      "co2_per_capita": 8.715232977386677
+    },
+    {
+      "country": "Indonesia",
+      "year": 2023,
+      "co2": 762.358,
+      "co2_per_capita": 2.711183952628085
+    },
+    {
+      "country": "Saudi Arabia",
+      "year": 2023,
+      "co2": 677.442,
+      "co2_per_capita": 20.365443554197114
+    },
+    {
+      "country": "Germany",
+      "year": 2023,
+      "co2": 593.766,
+      "co2_per_capita": 7.022807916044798
+    },
+    {
+      "country": "South Korea",
+      "year": 2023,
+      "co2": 589.178,
+      "co2_per_capita": 11.385358454303741
+    },
+    {
+      "country": "Canada",
+      "year": 2023,
+      "co2": 545.479,
+      "co2_per_capita": 13.880191346885367
+    },
+    {
+      "country": "Turkey",
+      "year": 2023,
+      "co2": 486.945,
+      "co2_per_capita": 5.579720396245687
+    },
+    {
+      "country": "Brazil",
+      "year": 2023,
+      "co2": 483.992,
+      "co2_per_capita": 2.292272067581314
+    },
+    {
+      "country": "Mexico",
+      "year": 2023,
+      "co2": 458.254,
+      "co2_per_capita": 3.532101465795054
+    },
+    {
+      "country": "South Africa",
+      "year": 2023,
+      "co2": 436.604,
+      "co2_per_capita": 6.9069375106328055
+    }
+  ],
+  "co2_vs_gdp": []
+}

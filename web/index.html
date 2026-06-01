@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CO₂ Emissions — Functional Programming Project</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: #0f172a;
+      color: #e2e8f0;
+      min-height: 100vh;
+    }
+
+    header {
+      background: linear-gradient(135deg, #1e3a5f 0%, #1e293b 100%);
+      padding: 32px 40px;
+      border-bottom: 1px solid #334155;
+    }
+
+    header h1 { font-size: 1.8rem; font-weight: 700; color: #f1f5f9; }
+    header p  { color: #94a3b8; margin-top: 6px; font-size: 0.95rem; }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 16px;
+      padding: 28px 40px;
+      background: #1e293b;
+      border-bottom: 1px solid #334155;
+    }
+
+    .stat-card {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 16px 20px;
+    }
+
+    .stat-card .label { font-size: 0.75rem; color: #64748b; text-transform: uppercase; letter-spacing: 0.05em; }
+    .stat-card .value { font-size: 1.5rem; font-weight: 700; color: #38bdf8; margin-top: 4px; }
+    .stat-card .sub   { font-size: 0.8rem; color: #94a3b8; margin-top: 2px; }
+
+    .charts-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      padding: 32px 40px;
+    }
+
+    @media (max-width: 900px) { .charts-grid { grid-template-columns: 1fr; } }
+
+    .chart-card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 24px;
+    }
+
+    .chart-card.full-width { grid-column: 1 / -1; }
+
+    .chart-card h2 {
+      font-size: 1rem;
+      font-weight: 600;
+      color: #f1f5f9;
+      margin-bottom: 18px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #334155;
+    }
+
+    .chart-wrapper { position: relative; height: 320px; }
+    .chart-wrapper.tall { height: 420px; }
+
+    footer {
+      text-align: center;
+      padding: 24px;
+      color: #475569;
+      font-size: 0.82rem;
+      border-top: 1px solid #1e293b;
+    }
+
+    #loading {
+      text-align: center;
+      padding: 80px 40px;
+      color: #64748b;
+      font-size: 1.1rem;
+    }
+
+    #error-msg {
+      display: none;
+      background: #450a0a;
+      border: 1px solid #b91c1c;
+      border-radius: 10px;
+      margin: 32px 40px;
+      padding: 20px 24px;
+      color: #fca5a5;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>🌍 Global CO₂ Emissions Dashboard</h1>
+  <p>Functional Programming Final Project · Our World in Data · Istanbul Esenyurt University 2025–2026</p>
+</header>
+
+<div id="loading">Loading chart data from <code>../output/chart_data.json</code> …</div>
+<div id="error-msg"></div>
+
+<div id="app" style="display:none">
+
+  <div class="stats-grid" id="stats-grid"></div>
+
+  <div class="charts-grid">
+
+    <div class="chart-card full-width">
+      <h2>📈 Global CO₂ Emissions Trend (1990 – 2023)</h2>
+      <div class="chart-wrapper tall">
+        <canvas id="trendChart"></canvas>
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <h2>🏭 Top CO₂ Emitters (Latest Year)</h2>
+      <div class="chart-wrapper tall">
+        <canvas id="topChart"></canvas>
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <h2>💰 CO₂ per Capita vs GDP per Capita</h2>
+      <div class="chart-wrapper tall">
+        <canvas id="scatterChart"></canvas>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<footer>
+  Data source: Our World in Data (OWID CO₂ Dataset) ·
+  Built with Python (Functional Programming) + Chart.js ·
+  All data processing uses pure functions, Maybe/Either monads, and function composition.
+</footer>
+
+<script>
+  Chart.defaults.color = "#94a3b8";
+  Chart.defaults.borderColor = "#334155";
+
+  const BLUE   = "#2563eb";
+  const RED    = "#dc2626";
+  const GREEN  = "#16a34a";
+  const AMBER  = "#d97706";
+
+  // ── Load JSON ────────────────────────────────────────────────────
+  fetch("../output/chart_data.json")
+    .then(r => {
+      if (!r.ok) throw new Error(`HTTP ${r.status}: ${r.statusText}`);
+      return r.json();
+    })
+    .then(data => {
+      document.getElementById("loading").style.display = "none";
+      document.getElementById("app").style.display     = "block";
+      renderStats(data.stats);
+      renderTrend(data.global_trend);
+      renderTopEmitters(data.top_emitters);
+      renderScatter(data.co2_vs_gdp);
+    })
+    .catch(err => {
+      document.getElementById("loading").style.display = "none";
+      const el = document.getElementById("error-msg");
+      el.style.display = "block";
+      el.innerHTML = `
+        <strong>Could not load chart_data.json</strong><br>
+        Run <code>python src/main.py</code> first to generate the data file.<br><br>
+        <small>Error: ${err.message}</small>
+      `;
+    });
+
+  // ── Stats cards ──────────────────────────────────────────────────
+  function renderStats(stats) {
+    const grid = document.getElementById("stats-grid");
+    const items = [
+      { label: "Total Records",    value: stats.total_records?.toLocaleString(),  sub: "dataset rows" },
+      { label: "Valid Records",    value: stats.valid_records?.toLocaleString(),  sub: "after cleaning" },
+      { label: "Countries",        value: stats.countries,                        sub: "unique nations" },
+      { label: "Year Range",       value: stats.year_range?.join(" – "),          sub: "time span" },
+      { label: "Peak CO₂",         value: stats.max_co2_Mt?.toLocaleString() + " Mt", sub: stats.max_co2_country },
+      { label: "Mean CO₂",         value: stats.mean_co2_Mt?.toLocaleString() + " Mt", sub: "per country/year" },
+    ];
+    grid.innerHTML = items.map(i => `
+      <div class="stat-card">
+        <div class="label">${i.label}</div>
+        <div class="value">${i.value ?? "—"}</div>
+        <div class="sub">${i.sub}</div>
+      </div>`).join("");
+  }
+
+  // ── Chart 1: Global Trend ────────────────────────────────────────
+  function renderTrend(rows) {
+    const labels = rows.map(r => r.year);
+    const values = rows.map(r => r.global_co2);
+    new Chart(document.getElementById("trendChart"), {
+      type: "line",
+      data: {
+        labels,
+        datasets: [{
+          label: "Global CO₂ (Mt)",
+          data: values,
+          borderColor: BLUE,
+          backgroundColor: BLUE + "22",
+          fill: true,
+          tension: 0.3,
+          pointRadius: 3,
+          pointHoverRadius: 6,
+        }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { grid: { color: "#1e293b" } },
+          y: { grid: { color: "#334155" },
+               ticks: { callback: v => v.toLocaleString() + " Mt" } }
+        }
+      }
+    });
+  }
+
+  // ── Chart 2: Top Emitters ────────────────────────────────────────
+  function renderTopEmitters(rows) {
+    const sorted = [...rows].sort((a, b) => b.co2 - a.co2).slice(0, 12);
+    const colors = sorted.map((_, i) =>
+      i < 3 ? RED : i < 6 ? AMBER : BLUE
+    );
+    new Chart(document.getElementById("topChart"), {
+      type: "bar",
+      data: {
+        labels: sorted.map(r => r.country),
+        datasets: [{
+          label: "CO₂ (Mt)",
+          data: sorted.map(r => r.co2),
+          backgroundColor: colors,
+          borderRadius: 4,
+        }]
+      },
+      options: {
+        indexAxis: "y",
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { grid: { color: "#334155" },
+               ticks: { callback: v => v.toLocaleString() } },
+          y: { grid: { display: false } }
+        }
+      }
+    });
+  }
+
+  // ── Chart 3: Scatter ─────────────────────────────────────────────
+  function renderScatter(rows) {
+    const valid = rows.filter(r =>
+      r.co2_per_capita != null && r.gdp_per_capita != null
+    );
+    new Chart(document.getElementById("scatterChart"), {
+      type: "bubble",
+      data: {
+        datasets: [{
+          label: "Country",
+          data: valid.map(r => ({
+            x: +(r.gdp_per_capita / 1000).toFixed(2),
+            y: +r.co2_per_capita.toFixed(2),
+            r: Math.max(3, Math.min(20, Math.sqrt(r.co2 || 1) * 0.6)),
+            country: r.country,
+          })),
+          backgroundColor: BLUE + "99",
+          borderColor: BLUE,
+          borderWidth: 1,
+        }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: ctx => {
+                const d = ctx.raw;
+                return [
+                  `Country: ${d.country}`,
+                  `GDP/cap: $${d.x.toLocaleString()}k`,
+                  `CO₂/cap: ${d.y} t`,
+                ];
+              }
+            }
+          }
+        },
+        scales: {
+          x: { type: "logarithmic",
+               title: { display: true, text: "GDP per Capita (thousand USD, log scale)" },
+               grid: { color: "#334155" } },
+          y: { title: { display: true, text: "CO₂ per Capita (tonnes/person)" },
+               grid: { color: "#334155" } }
+        }
+      }
+    });
+  }
+</script>
+</body>
+</html>
